@@ -264,9 +264,16 @@
     motes.frustumCulled = false; motes.renderOrder = 3;
     scene.add(motes);
 
-    // картинки распаковываются заранее в фоне (decode), в видеокарту — по одной за кадр
-    var queue = [];
-    function pic(src, cb) {
+    // картинки распаковываются заранее в фоне (decode), в видеокарту — по одной за кадр; сеть ограничиваем до 3 потоков
+    var queue = [], pending = [], inFlight = 0, MAX_CONC = 3;
+    function drain() {
+      while (inFlight < MAX_CONC && pending.length) {
+        var next = pending.shift();
+        inFlight++;
+        loadPic(next[0], next[1]);
+      }
+    }
+    function loadPic(src, cb) {
       // Image + decode(): работает и с файлом, и с data URL, без fetch (его режет CSP страницы артефакта)
       var im = new Image();
       im.decoding = "async";
@@ -274,7 +281,11 @@
       (im.decode ? im.decode() : new Promise(function (r, e) { im.onload = r; im.onerror = e; }))
         .then(function () { return BITMAP ? createImageBitmap(im, { imageOrientation: "flipY", premultiplyAlpha: "none" }).catch(function () { return im; }) : im; })
         .catch(function () { return null; })                 // не загрузилась — не рисуем чёрный кадр, попробуем снова
-        .then(function (bm) { queue.push([cb, bm]); });
+        .then(function (bm) { inFlight--; drain(); queue.push([cb, bm]); });
+    }
+    function pic(src, cb) {
+      pending.push([src, cb]);
+      drain();
     }
     // Safari и старый Firefox не умеют параметры createImageBitmap (кадр лёг бы вверх ногами) — им обычная картинка
     var ff = navigator.userAgent.match(/Firefox\/(\d+)/);
@@ -298,7 +309,7 @@
           if (it.gen !== gen || !it.t) { if (bm && bm.close) bm.close(); return; }   // ответ отменённой попытки
           if (!bm) {                                     // сеть подвела — пауза и заново
             it.fails = (it.fails || 0) + 1; it.retryAt = performance.now() + 1000 * Math.min(8, Math.pow(2, it.fails));
-            if (it.f.img && !it.f.img.src) it.f.img.src = it.f.src;   // пока WebGL не смог — видна обычная картинка
+            if (it.f.img && (!it.f.img.src || (it.f.img.complete && !it.f.img.naturalWidth))) { it.f.img.src = ""; it.f.img.src = it.f.src; }   // пока WebGL не смог — видна обычная картинка
             free(it, true); return;
           }
           if (it.t[k]) it.t[k].dispose();
@@ -322,9 +333,15 @@
       if (src) o.load = function () {
         o.req = true;
         pic(src, function (bm) {
-        if (!bm) { if (o.c.img && !o.c.img.src) o.c.img.src = o.c.url; return; }   // не загрузилось — запасная картинка
-        o.m.material.uniforms.tMap.value = tex(bm); o.ready = true;
-        if (o.c.img) o.c.img.style.visibility = "hidden";   // иначе DOM-облако просвечивает рядом, контур двоится
+          if (!bm) {
+            o.fails = (o.fails || 0) + 1;
+            o.retryAt = performance.now() + 1000 * Math.min(8, Math.pow(2, o.fails));
+            o.req = false;
+            if (o.c.img && (!o.c.img.src || (o.c.img.complete && !o.c.img.naturalWidth))) { o.c.img.src = ""; o.c.img.src = o.c.url; }   // не загрузилось — запасная картинка
+            return;
+          }
+          o.m.material.uniforms.tMap.value = tex(bm); o.ready = true;
+          if (o.c.img) o.c.img.style.visibility = "hidden";   // иначе DOM-облако просвечивает рядом, контур двоится
         });
       };
     });
@@ -335,10 +352,11 @@
       var k = Math.min(window.devicePixelRatio || 1, phone ? 2 : 1.5);   // плотнее — чётко; не в полный ретина-размер (нагрузка)
       var w = Math.min(Math.round(glc.clientWidth * k), phone ? 1400 : 2560);
       var h = Math.round(w * glc.clientHeight / Math.max(1, glc.clientWidth));
-      if (w === W && h === H) return;
+      if (w === W && h === H) return false;
       W = w; H = h;
       renderer.setPixelRatio(1);
       renderer.setSize(W, H, false);
+      return true;
     }
 
     var mx = 0, my = 0, sx = 0, sy = 0, run = 0, py = cam.y, on = false;
@@ -357,7 +375,7 @@
       if (job) job[0](job[1]);
       T.ext = true;                                      // камеру двигаем отсюда, в одном кадре с холстом
       T.step(now);
-      size();
+      var resized = size();
       var t = now / 1000, phone = T.narrow.matches;
       sx += (mx - sx) * 0.05; sy += (my - sy) * 0.05;
       G.uTime.value = t;
@@ -381,13 +399,13 @@
         any = any || vis;
       });
       clouds.forEach(function (o) {
-        if (!o.req && o.load && Math.abs(o.c.y - cam.y) < 1.5) o.load();   // облака — по мере подъёма, не все сразу
+        if (!o.req && !o.ready && o.load && now >= (o.retryAt || 0) && Math.abs(o.c.y - cam.y) < 1.5) o.load();   // облака — по мере подъёма, не все сразу
         o.m.visible = o.ready && Math.abs(o.c.y - cam.y) < cam.h + o.c.h;
         o.m.position.y = o.c.y - (cam.y - o.c.y) * o.c.par;   // ближе горы: при подъёме уходит вниз быстрее
         if (o.c.src.indexOf("cloud") === 0) o.m.position.x = 0.5 + 0.015 * Math.sin(t * 0.05);   // облако плывёт, скала стоит
       });
       motes.visible = any;
-      if (finalEl.classList.contains("is-in") && Math.abs(cam.vy) < 1e-4) return;   // под финалом и камера стоит — не рисуем зря
+      if (finalEl.classList.contains("is-in") && Math.abs(cam.vy) < 1e-4 && on && !resized && !job) return;   // под финалом и камера стоит — не рисуем зря
       renderer.render(scene, ocam);
       if (!on && any) { on = true; tower.classList.add("is-live"); }
     }

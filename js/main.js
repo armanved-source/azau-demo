@@ -67,7 +67,7 @@ window.GI_BRAND = {
     { sky: 1, k: 6 }
   ];
   var KEYS_PHONE = [
-    { f: 0, x: 0.55, y: 0.36, h: 0.62, k: 0 },
+    { f: 0, x: 0.55, y: 0.46, h: 0.56, k: 0 },
     { f: 0, x: 0.58, y: 0.42, h: 0.46, k: 1 },
     { f: 1, x: 0.57, y: 0.45, h: 0.74, k: 2 },
     { f: 2, x: 0.6, y: 0.42, h: 0.58, k: 3 },
@@ -219,8 +219,14 @@ window.GI_BRAND = {
     step(now);
   }
 
-  /* ---------- ссылки «к бутылке»: финал внутри закреплённого экрана — прокручиваем до конца подъёма ---------- */
+  /* ---------- ссылки навигации и окно заявки ---------- */
   var finalEl = tower.querySelector(".final");
+  function toStopY(stopIdx) {
+    var keys = narrow.matches ? KEYS_PHONE : KEYS;
+    var st = STEP.slice(0, keys.length - 1), total = st.reduce(function (a, b) { return a + b; }, 0);
+    var part = st.slice(0, clamp(stopIdx, 0, keys.length - 1)).reduce(function (a, b) { return a + b; }, 0);
+    return tower.offsetTop + (total ? part / total : 0) * Math.max(0, tower.offsetHeight - window.innerHeight);
+  }
   function toEnd(smooth) { window.scrollTo({ top: tower.offsetTop + tower.offsetHeight - window.innerHeight, behavior: smooth && !reduce ? "smooth" : "auto" }); }
   Array.prototype.forEach.call(document.querySelectorAll('a[href="#final"]'), function (a) {
     a.addEventListener("click", function (e) {
@@ -229,7 +235,55 @@ window.GI_BRAND = {
       finalEl.querySelector(".btn--big").focus({ preventScroll: true });
     });
   });
+  if (hint) {
+    hint.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: toStopY(1), behavior: reduce ? "auto" : "smooth" });
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".topbar__brand, .final__replay"), function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+  });
   finalEl.addEventListener("focusin", function () { if (!finalEl.classList.contains("is-in")) toEnd(false); });
+
+  var dlg = document.getElementById("order-dialog");
+  if (dlg) {
+    var form = dlg.querySelector(".order__form"), doneBox = dlg.querySelector(".order__done");
+    var errEl = dlg.querySelector(".order__err"), contactEl = form.elements.contact;
+    var opener = null;
+    function closeDlg() {
+      if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+      if (opener && opener.focus) opener.focus({ preventScroll: true });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-open-order]"), function (b) {
+      b.addEventListener("click", function () {
+        opener = b;
+        form.reset(); form.hidden = false; doneBox.hidden = true; errEl.hidden = true; errEl.textContent = "";
+        if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+        (form.elements.name || dlg.querySelector(".order__close")).focus();
+      });
+    });
+    dlg.querySelector(".order__close").addEventListener("click", closeDlg);
+    dlg.querySelector(".order__ok").addEventListener("click", closeDlg);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) closeDlg(); });
+    dlg.addEventListener("cancel", function (e) { e.preventDefault(); closeDlg(); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!contactEl.value.trim()) {
+        errEl.textContent = "Укажите телефон или Telegram";
+        errEl.hidden = false;
+        contactEl.focus();
+        return;
+      }
+      errEl.hidden = true;
+      form.hidden = true;
+      doneBox.hidden = false;
+      dlg.querySelector(".order__ok").focus();
+    });
+  }
 
   /* ---------- шапка: бумажная после первого экрана, прячется при прокрутке вниз ---------- */
   var bar = document.querySelector(".topbar"), lastY = window.scrollY;
@@ -268,7 +322,7 @@ window.GI_BRAND = {
   narrow.addEventListener ? narrow.addEventListener("change", layout) : narrow.addListener(layout);
   window.addEventListener("resize", layout);
   if (bar) window.addEventListener("scroll", topbar, { passive: true });
-  if (bar) document.addEventListener("focusin", function () { bar.classList.remove("is-hidden"); });
+  if (bar) bar.addEventListener("focusin", function () { bar.classList.remove("is-hidden"); });
   requestAnimationFrame(loop);
 
   /* ---------- заставка ---------- */

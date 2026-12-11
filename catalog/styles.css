@@ -128,7 +128,7 @@ img {
   gap: 16px;
   padding: 16px clamp(18px, 3vw, 42px);
   color: var(--stage-ink);
-  transition: color 0.45s ease, background-color 0.35s ease, backdrop-filter 0.35s ease, border-color 0.35s ease;
+  transition: background-color 0.35s ease, backdrop-filter 0.35s ease, border-color 0.35s ease;
   border-bottom: 1px solid transparent;
 }
 
@@ -230,7 +230,7 @@ img {
   padding: 6px 12px;
   border-radius: 999px;
   opacity: 0.78;
-  transition: all 0.25s ease;
+  transition: opacity 0.2s ease;
 }
 
 .line-btn.is-active {
@@ -315,7 +315,7 @@ img {
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  transition: transform 0.2s ease, background-color 0.35s ease, color 0.35s ease;
+  transition: transform 0.2s ease;
 }
 
 .topbar.is-scrolled .price-trigger {
@@ -342,7 +342,6 @@ img {
   flex-direction: column;
   justify-content: space-between;
   padding: 84px clamp(18px, 3vw, 42px) 22px;
-  transition: color 0.45s ease;
   user-select: none;
   touch-action: pan-y;
 }
@@ -2018,14 +2017,18 @@ img {
 
 @media (max-width: 680px) {
   .topbar {
-    padding: 12px 14px;
-    gap: 8px;
+    padding: 12px 12px;
+    gap: 6px;
   }
+  .brand-group { gap: 8px; min-width: 0; }
   .brand-badge,
   .line-switcher-top { display: none; }
-  .brand-mark { font-size: 20px; }
-  .sound-btn span { display: none; }
-  .price-trigger { padding: 0 12px; font-size: 10.5px; }
+  .brand-mark { font-size: 19px; }
+  .brand-back { padding: 4px 8px; font-size: 9.5px; letter-spacing: 0.05em; white-space: nowrap; }
+  .topbar-actions { gap: 6px; flex-shrink: 0; }
+  .sound-btn { padding: 0 10px; height: 32px; }
+  .sound-btn > span:last-child { display: none; }
+  .price-trigger { padding: 0 10px; height: 32px; font-size: 10px; white-space: nowrap; }
   .hero-stage { padding: 68px 14px 20px; }
   .hero-grid {
     grid-template-columns: minmax(0, 1fr);

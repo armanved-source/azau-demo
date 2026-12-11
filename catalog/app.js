@@ -271,7 +271,7 @@
 
     imgBottle.src = drink.bottle;
     imgBottle.alt = `АЯРА ${drink.title}`;
-    imgBottle.classList.toggle('is-can', drink.line === 'energy');
+    imgBottle.classList.toggle('is-can', Boolean(drink.isCan));
 
     imgSplash.src = drink.splash;
     imgSplash.classList.toggle('is-energy', drink.line === 'energy');
@@ -297,7 +297,7 @@
     root.style.setProperty('--stage-btn-ink', t.btnInk);
     root.style.setProperty('--stage-wm', t.wm);
     bubbleColor = drink.bubbleColor;
-    heroStage.classList.toggle('is-energy-mode', drink.line === 'energy');
+    heroStage.classList.toggle('is-energy-mode', Boolean(drink.isCan));
   }
 
   function renderPips(label, value) {
@@ -356,7 +356,7 @@
     const inScene = scenes[inSlot];
 
     // Sound + live carbonation fizz burst!
-    playFizzSound(nextDrink.line === 'energy');
+    playFizzSound(Boolean(nextDrink.isCan));
     burstBoost = 1.0;
 
     // 1. Trigger liquid drip curtain
@@ -456,7 +456,7 @@
           <span>${d.vessel}</span>
         </div>
         <div class="card-visual">
-          <img class="card-bottle ${d.line === 'energy' ? 'is-can' : ''}" src="${d.bottle}" alt="АЯРА ${d.title}" loading="lazy">
+          <img class="card-bottle ${d.isCan ? 'is-can' : ''}" src="${d.bottle}" alt="АЯРА ${d.title}" loading="lazy">
           <img class="card-fruit" src="${d.fruit}" alt="" loading="lazy">
         </div>
         <div class="card-body">
@@ -591,7 +591,7 @@
     elSoundBtn.classList.toggle('is-on', soundEnabled);
     elSoundBtn.setAttribute('aria-pressed', String(soundEnabled));
     if (soundEnabled) {
-      playFizzSound(DRINKS[activeIndex].line === 'energy');
+      playFizzSound(Boolean(DRINKS[activeIndex].isCan));
       showToast('Звук газации включён');
     } else {
       showToast('Звук выключен');

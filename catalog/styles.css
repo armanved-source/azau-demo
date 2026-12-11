@@ -59,18 +59,18 @@
   --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  --stage-bg: #7A1424;
-  --stage-bg-deep: #4B0A15;
-  --stage-glow: rgba(255, 92, 114, 0.34);
-  --stage-ink: #FAF5EC;
-  --stage-ink-muted: rgba(250, 245, 236, 0.76);
-  --stage-border: rgba(250, 245, 236, 0.22);
-  --stage-panel: rgba(250, 245, 236, 0.10);
-  --stage-panel-strong: rgba(250, 245, 236, 0.18);
-  --stage-accent: #FFCF7A;
-  --stage-btn-bg: #FAF5EC;
-  --stage-btn-ink: #24080D;
-  --stage-wm: rgba(255, 255, 255, 0.085);
+  --stage-bg: #D59822;
+  --stage-bg-deep: #9B650A;
+  --stage-glow: rgba(255, 224, 120, 0.44);
+  --stage-ink: #1C1408;
+  --stage-ink-muted: rgba(28, 20, 8, 0.76);
+  --stage-border: rgba(28, 20, 8, 0.20);
+  --stage-panel: rgba(255, 250, 238, 0.28);
+  --stage-panel-strong: rgba(255, 250, 238, 0.44);
+  --stage-accent: #4F2B00;
+  --stage-btn-bg: #1C1408;
+  --stage-btn-ink: #FFF6E2;
+  --stage-wm: rgba(28, 20, 8, 0.085);
 
   --cream: #F6F1E7;
   --ink-dark: #161311;
@@ -1467,7 +1467,7 @@ img {
 
 .ingredients-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 

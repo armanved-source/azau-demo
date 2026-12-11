@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
@@ -7,7 +7,7 @@
   <meta property="og:image" content="https://armanved-source.github.io/azau-demo/assets/og.jpg">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <title>АЯРА — Каталог горных лимонадов и энергетиков</title>
-  <meta name="description" content="Интерактивная визитка и каталог напитков АЯРА: 10 горных лимонадов в стекле 0,5 л и 5 энергетиков 0,33 л на талой горной воде.">
+  <meta name="description" content="Официальный каталог напитков АЯРА: 4 горных лимонада 0,5 л в стекле, 2 энергетика 0,33 л ж/б и природная вода газ и негаз.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
     <div class="brand-group">
       <a class="brand-mark" href="../index.html" title="Вернуться на главный сайт АЯРА">АЯРА</a>
       <a class="brand-back" href="../index.html">← Легенда</a>
-      <span class="brand-badge">Каталог · 15 вкусов</span>
+      <span class="brand-badge">Каталог · 8 позиций</span>
     </div>
 
     <nav class="nav-links" aria-label="Навигация по каталогу">
@@ -31,6 +31,7 @@
       <div class="line-switcher-top" role="group" aria-label="Переключить линейку">
         <button type="button" class="line-btn is-active" data-line="lemonade">Лимонады</button>
         <button type="button" class="line-btn" data-line="energy">Энергетики</button>
+        <button type="button" class="line-btn" data-line="water">Вода</button>
       </div>
       <button type="button" class="sound-btn" id="soundToggle" aria-pressed="false" title="Включить мягкий звук открытия и газации">
         <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -107,22 +108,22 @@
       <div class="hero-visual-wrap" id="heroVisualWrap">
         <div class="visual-scene is-active" id="sceneA">
           <div class="bottle-shadow" aria-hidden="true"></div>
-          <img class="layer-splash" src="assets/splashes/ruby.webp" alt="" aria-hidden="true">
-          <img class="layer-accent-top" src="assets/accents/pomegranate.webp" alt="" aria-hidden="true">
+          <img class="layer-splash" src="assets/splashes/amber.webp" alt="" aria-hidden="true">
+          <img class="layer-accent-top" src="assets/accents/pear.webp" alt="" aria-hidden="true">
           <img class="layer-ice" src="assets/splashes/ice.webp" alt="" aria-hidden="true">
-          <img class="layer-bottle" src="assets/drinks/lem-pomegranate.webp" alt="АЯРА Спелый Гранат">
-          <img class="layer-fruit-main" src="assets/fruits/pomegranate.webp" alt="" aria-hidden="true">
-          <img class="layer-accent-bokeh" src="assets/accents/pomegranate.webp" alt="" aria-hidden="true">
+          <img class="layer-bottle" src="assets/drinks/lem-pear.webp" alt="АЯРА Спелая Груша">
+          <img class="layer-fruit-main" src="assets/fruits/pear.webp" alt="" aria-hidden="true">
+          <img class="layer-accent-bokeh" src="assets/accents/pear.webp" alt="" aria-hidden="true">
         </div>
 
         <div class="visual-scene is-hidden" id="sceneB" aria-hidden="true">
           <div class="bottle-shadow" aria-hidden="true"></div>
-          <img class="layer-splash" src="assets/splashes/amber.webp" alt="">
-          <img class="layer-accent-top" src="assets/accents/mango.webp" alt="">
+          <img class="layer-splash" src="assets/splashes/green.webp" alt="">
+          <img class="layer-accent-top" src="assets/accents/tarragon.webp" alt="">
           <img class="layer-ice" src="assets/splashes/ice.webp" alt="">
-          <img class="layer-bottle" src="assets/drinks/lem-mango.webp" alt="">
-          <img class="layer-fruit-main" src="assets/fruits/mango.webp" alt="">
-          <img class="layer-accent-bokeh" src="assets/accents/mango.webp" alt="">
+          <img class="layer-bottle" src="assets/drinks/lem-tarragon.webp" alt="">
+          <img class="layer-fruit-main" src="assets/fruits/tarragon.webp" alt="">
+          <img class="layer-accent-bokeh" src="assets/accents/tarragon.webp" alt="">
         </div>
       </div>
 
@@ -166,12 +167,12 @@
     <div class="hero-dock">
       <div class="dock-row">
         <button type="button" class="dock-arrow" id="prevFlavor" aria-label="Предыдущий вкус">‹</button>
-        <div class="dock-thumbs" id="dockThumbs" role="tablist" aria-label="Все 15 вкусов АЯРА"></div>
+        <div class="dock-thumbs" id="dockThumbs" role="tablist" aria-label="Все 8 напитков АЯРА"></div>
         <button type="button" class="dock-arrow" id="nextFlavor" aria-label="Следующий вкус">›</button>
       </div>
       <div class="dock-meta">
-        <span id="dockCounter">01 / 15</span>
-        <div class="dock-progress"><div class="dock-progress-fill" id="dockProgressFill" style="width:6.6%"></div></div>
+        <span id="dockCounter">01 / 08</span>
+        <div class="dock-progress"><div class="dock-progress-fill" id="dockProgressFill" style="width:12.5%"></div></div>
         <span>Тяни или кликай</span>
       </div>
     </div>
@@ -190,18 +191,17 @@
   <!-- SECTION 2: FULL 15-DRINK CATALOG GRID -->
   <section class="catalog-section" id="catalog">
     <div class="section-inner">
-      <div class="kicker">КАТАЛОГ · 10 ЛИМОНАДОВ И 5 ЭНЕРГЕТИКОВ</div>
+      <div class="kicker">КАТАЛОГ · 4 ЛИМОНАДА · 2 ЭНЕРГЕТИКА · 2 ВОДЫ</div>
       <h2 class="chunky-heading">ВСЯ ЛИНЕЙКА<br>АЯРА</h2>
 
       <div class="catalog-toolbar">
         <div class="filter-pills" role="group" aria-label="Фильтр каталога">
-          <button type="button" class="filter-pill is-active" data-filter="all">Все · 15</button>
-          <button type="button" class="filter-pill" data-filter="lemonade">Лимонады 0,5 л · 10</button>
-          <button type="button" class="filter-pill" data-filter="energy">Энергетики 0,33 л · 5</button>
-          <button type="button" class="filter-pill" data-filter="berry">Ягодные</button>
-          <button type="button" class="filter-pill" data-filter="citrus">Цитрус и фрукты</button>
+          <button type="button" class="filter-pill is-active" data-filter="all">Все · 8</button>
+          <button type="button" class="filter-pill" data-filter="lemonade">Лимонады 0,5 л · 4</button>
+          <button type="button" class="filter-pill" data-filter="energy">Энергетики 0,33 л · 2</button>
+          <button type="button" class="filter-pill" data-filter="water">Вода 0,5 л · 2</button>
         </div>
-        <div class="catalog-count-note" id="catalogCount">Показано: 15 из 15</div>
+        <div class="catalog-count-note" id="catalogCount">Показано: 8 из 8</div>
       </div>
 
       <div class="catalog-grid" id="catalogGrid"></div>
@@ -211,7 +211,7 @@
   <!-- SECTION 3: DARK EDITORIAL STUDIO INGREDIENTS -->
   <section class="ingredients-section" id="ingredients">
     <div class="section-inner">
-      <div class="kicker">ВКУСОВАЯ ПАЛИТРА · 10 ФРУКТОВ И ЯГОД</div>
+      <div class="kicker">ВКУСОВАЯ ПАЛИТРА · ОСНОВА ЛИНЕЙКИ</div>
       <h2 class="ingredients-heading">ТОЛЬКО ВКУС<br>И ГОРНАЯ ВОДА.</h2>
       <div class="ingredients-grid" id="ingredientsGrid"></div>
     </div>
@@ -220,26 +220,22 @@
   <!-- SECTION 4: KINETIC MARQUEE + BRAND MANIFESTO -->
   <div class="marquee-band" aria-hidden="true">
     <div class="marquee-track">
-      <span class="marquee-item" style="color:#E85D75">ГРАНАТ</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">МАНГО</span><span class="marquee-dot"></span>
-      <span class="marquee-item" style="color:#A6D45E">ФЕЙХОА</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">СМОРОДИНА</span><span class="marquee-dot"></span>
-      <span class="marquee-item" style="color:#F4B942">АПЕЛЬСИН</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">МАЛИНА</span><span class="marquee-dot"></span>
-      <span class="marquee-item" style="color:#F5D76E">ЛИМОН</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">ВИШНЯ</span><span class="marquee-dot"></span>
-      <span class="marquee-item" style="color:#F29B7B">ПЕРСИК</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">ЯБЛОКО</span><span class="marquee-dot"></span>
-      <span class="marquee-item" style="color:#E85D75">ГРАНАТ</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">МАНГО</span><span class="marquee-dot"></span>
-      <span class="marquee-item" style="color:#A6D45E">ФЕЙХОА</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">СМОРОДИНА</span><span class="marquee-dot"></span>
-      <span class="marquee-item" style="color:#F4B942">АПЕЛЬСИН</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">МАЛИНА</span><span class="marquee-dot"></span>
-      <span class="marquee-item" style="color:#F5D76E">ЛИМОН</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">ВИШНЯ</span><span class="marquee-dot"></span>
-      <span class="marquee-item" style="color:#F29B7B">ПЕРСИК</span><span class="marquee-dot"></span>
-      <span class="marquee-item is-outline">ЯБЛОКО</span><span class="marquee-dot"></span>
+      <span class="marquee-item" style="color:#F4B942">ГРУША</span><span class="marquee-dot"></span>
+      <span class="marquee-item is-outline">ТАРХУН</span><span class="marquee-dot"></span>
+      <span class="marquee-item" style="color:#F05A7E">КЛУБНИЧНЫЙ МОХИТО</span><span class="marquee-dot"></span>
+      <span class="marquee-item is-outline">КОЛА КЛАССИК</span><span class="marquee-dot"></span>
+      <span class="marquee-item" style="color:#FF5A8A">МАЛИНА</span><span class="marquee-dot"></span>
+      <span class="marquee-item is-outline">АПЕЛЬСИН</span><span class="marquee-dot"></span>
+      <span class="marquee-item" style="color:#8ED6FA">ВОДА ГАЗ</span><span class="marquee-dot"></span>
+      <span class="marquee-item is-outline">ВОДА НЕГАЗ</span><span class="marquee-dot"></span>
+      <span class="marquee-item" style="color:#F4B942">ГРУША</span><span class="marquee-dot"></span>
+      <span class="marquee-item is-outline">ТАРХУН</span><span class="marquee-dot"></span>
+      <span class="marquee-item" style="color:#F05A7E">КЛУБНИЧНЫЙ МОХИТО</span><span class="marquee-dot"></span>
+      <span class="marquee-item is-outline">КОЛА КЛАССИК</span><span class="marquee-dot"></span>
+      <span class="marquee-item" style="color:#FF5A8A">МАЛИНА</span><span class="marquee-dot"></span>
+      <span class="marquee-item is-outline">АПЕЛЬСИН</span><span class="marquee-dot"></span>
+      <span class="marquee-item" style="color:#8ED6FA">ВОДА ГАЗ</span><span class="marquee-dot"></span>
+      <span class="marquee-item is-outline">ВОДА НЕГАЗ</span><span class="marquee-dot"></span>
     </div>
   </div>
 
@@ -251,7 +247,7 @@
         <span>Стекло держит живую искру до последнего глотка, а чёрная банка даёт ровный заряд, когда день ещё не закончен.</span>
       </blockquote>
       <p class="manifesto-side">
-        Линейка АЯРА объединяет десять освежающих фруктово-ягодных лимонадов в стекле 0,5 л и пять энергетических напитков 0,33 л в едином сдержанном стиле с гравюрой вершин Приэльбрусья.
+        Стартовая линейка АЯРА объединяет четыре классических лимонада в стекле 0,5 л (Груша, Тархун, Клубничный Мохито, Кола Классик), два энергетика 0,33 л ж/б (Малина, Апельсин) и природную горную воду газ и негаз.
       </p>
     </div>
   </section>
@@ -272,8 +268,8 @@
       </div>
 
       <div class="footer-bottle-wrap">
-        <img src="assets/drinks/lem-pomegranate.webp" alt="АЯРА Лимонад">
-        <span class="footer-bottle-cap">15 вкусов · Стекло и банка</span>
+        <img src="assets/drinks/lem-mojito.webp" alt="АЯРА Лимонад">
+        <span class="footer-bottle-cap">8 позиций · Стекло 0,5 л и ж/б 0,33 л</span>
       </div>
 
       <div class="footer-cols">
@@ -281,8 +277,8 @@
           <h4>Разделы</h4>
           <a href="../index.html">← Главная · Легенда воды</a>
           <a href="#heroStage">Интерактивная витрина</a>
-          <a href="#catalog">Каталог · 15 вкусов</a>
-          <a href="#ingredients">Фрукты и ягоды</a>
+          <a href="#catalog">Каталог · 8 позиций</a>
+          <a href="#ingredients">Ингредиенты</a>
           <a href="#manifesto">О бренде АЯРА</a>
         </div>
         <div class="footer-col">
@@ -307,7 +303,7 @@
 
     <div class="footer-bottom">
       <span>© АЯРА · Официальный каталог-визитка</span>
-      <span>Горная вода · 10 лимонадов · 5 энергетиков</span>
+      <span>Горная вода газ/негаз · 4 лимонада · 2 энергетика</span>
     </div>
   </footer>
 
@@ -320,9 +316,10 @@
       </div>
       <p class="modal-sub">Выберите, какая линейка интересует — отправим актуальный прайс-лист, условия отгрузки и дегустационный сет.</p>
       <div class="modal-scope-pills" id="modalScopePills">
-        <button type="button" class="scope-pill is-active" data-scope="Вся линейка (15 вкусов)">Вся линейка · 15</button>
-        <button type="button" class="scope-pill" data-scope="Лимонады 0,5 л (10 вкусов)">Лимонады · 10</button>
-        <button type="button" class="scope-pill" data-scope="Энергетики 0,33 л (5 вкусов)">Энергетики · 5</button>
+        <button type="button" class="scope-pill is-active" data-scope="Вся линейка (8 позиций)">Вся линейка · 8</button>
+        <button type="button" class="scope-pill" data-scope="Лимонады 0,5 л (4 вкуса)">Лимонады · 4</button>
+        <button type="button" class="scope-pill" data-scope="Энергетики 0,33 л (2 вкуса)">Энергетики · 2</button>
+        <button type="button" class="scope-pill" data-scope="Вода 0,5 л (газ и негаз)">Вода · 2</button>
         <button type="button" class="scope-pill" id="scopeCurrentBtn" data-scope="">Текущий вкус</button>
       </div>
       <form class="modal-form" id="modalForm">

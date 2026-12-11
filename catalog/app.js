@@ -191,6 +191,8 @@
 
       for (let i = 0; i < bubbles.length; i++) {
         const b = bubbles[i];
+        const isStill = DRINKS[activeIndex]?.id === 'wat-still';
+        if (isStill && !isChilled) continue;
         b.y -= b.vy * (1 + burstBoost * 3.4);
         b.wobblePhase += 0.024;
         b.x += Math.sin(b.wobblePhase) * b.wobbleAmp;
@@ -408,7 +410,7 @@
   function buildDock() {
     elDockThumbs.innerHTML = '';
     DRINKS.forEach((d, idx) => {
-      if (idx === 10) {
+      if (idx === 4 || idx === 6) {
         const div = document.createElement('span');
         div.className = 'dock-divider';
         elDockThumbs.appendChild(div);
@@ -430,10 +432,10 @@
   function renderCatalog(filter = 'all') {
     const filtered = DRINKS.map((d, index) => ({ ...d, index })).filter((d) => {
       if (filter === 'all') return true;
-      if (filter === 'lemonade' || filter === 'energy') return d.line === filter;
-      return d.category === filter;
+      return d.line === filter;
     });
 
+    const LINE_BADGE = { lemonade: 'ЛИМОНАД', energy: 'ЭНЕРГЕТИК', water: 'ГОРНАЯ ВОДА' };
     elCatalogCount.textContent = `Показано: ${filtered.length} из ${DRINKS.length}`;
 
     elCatalogGrid.innerHTML = filtered
@@ -450,7 +452,7 @@
       ">
         <span class="card-wm" aria-hidden="true">${d.watermark}</span>
         <div class="card-top-badge">
-          <span>${String(d.index + 1).padStart(2, '0')} · ${d.line === 'energy' ? 'ЭНЕРГЕТИК' : 'ЛИМОНАД'}</span>
+          <span>${String(d.index + 1).padStart(2, '0')} · ${LINE_BADGE[d.line] || 'НАПИТОК'}</span>
           <span>${d.vessel}</span>
         </div>
         <div class="card-visual">
@@ -577,7 +579,8 @@
 
   document.querySelectorAll('.line-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const targetIdx = btn.dataset.line === 'energy' ? 10 : 0;
+      const targetIdx = DRINKS.findIndex((d) => d.line === btn.dataset.line);
+      if (targetIdx < 0) return;
       window.scrollTo({ top: 0, behavior: 'smooth' });
       switchDrink(targetIdx, targetIdx >= activeIndex ? 1 : -1);
     });

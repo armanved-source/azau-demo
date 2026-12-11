@@ -7,8 +7,9 @@
   if (!DRINKS.length) return;
 
   let activeIndex = 0;
-  let activeSceneSlot = 0; // 0 => sceneA, 1 => sceneB
   let isTransitioning = false;
+  let transitionTimerA = null;
+  let transitionTimerB = null;
   let isChilled = false;
   let soundEnabled = false;
   let audioCtx = null;
@@ -18,7 +19,7 @@
   const topbar = document.getElementById('topbar');
   const heroStage = document.getElementById('heroStage');
   const heroVisualWrap = document.getElementById('heroVisualWrap');
-  const scenes = [document.getElementById('sceneA'), document.getElementById('sceneB')];
+  let scenes = [];
   const dragCursor = document.getElementById('dragCursor');
   const liquidWaveFill = document.getElementById('liquidWaveFill');
   const liquidWavePath = document.getElementById('liquidWavePath');
@@ -261,25 +262,26 @@
     });
   }
 
-  function fillScene(sceneEl, drink) {
-    const imgBottle = sceneEl.querySelector('.layer-bottle');
-    const imgSplash = sceneEl.querySelector('.layer-splash');
-    const imgFruitMain = sceneEl.querySelector('.layer-fruit-main');
-    const imgAccentTop = sceneEl.querySelector('.layer-accent-top');
-    const imgAccentBokeh = sceneEl.querySelector('.layer-accent-bokeh');
-    const imgIce = sceneEl.querySelector('.layer-ice');
-
-    imgBottle.src = drink.bottle;
-    imgBottle.alt = `АЯРА ${drink.title}`;
-    imgBottle.classList.toggle('is-can', Boolean(drink.isCan));
-
-    imgSplash.src = drink.splash;
-    imgSplash.classList.toggle('is-energy', drink.line === 'energy');
-
-    imgFruitMain.src = drink.fruit;
-    imgAccentTop.src = drink.accent;
-    imgAccentBokeh.src = drink.accent;
-    imgIce.src = drink.ice;
+  function buildScenes() {
+    heroVisualWrap.innerHTML = '';
+    scenes = DRINKS.map((drink, idx) => {
+      const sc = document.createElement('div');
+      const isAct = idx === activeIndex;
+      sc.className = `visual-scene ${isAct ? 'is-active' : 'is-hidden'}`;
+      sc.dataset.drinkId = drink.id;
+      sc.setAttribute('aria-hidden', isAct ? 'false' : 'true');
+      sc.innerHTML = `
+        <div class="bottle-shadow" aria-hidden="true"></div>
+        <img class="layer-splash ${drink.line === 'energy' ? 'is-energy' : ''}" src="${drink.splash}" alt="" aria-hidden="true" loading="eager" decoding="async">
+        <img class="layer-accent-top" src="${drink.accent}" alt="" aria-hidden="true" loading="eager" decoding="async">
+        <img class="layer-ice" src="${drink.ice}" alt="" aria-hidden="true" loading="eager" decoding="async">
+        <img class="layer-bottle ${drink.isCan ? 'is-can' : ''}" src="${drink.bottle}" alt="АЯРА ${drink.title}" loading="eager" decoding="async">
+        <img class="layer-fruit-main" src="${drink.fruit}" alt="" aria-hidden="true" loading="eager" decoding="async">
+        <img class="layer-accent-bokeh" src="${drink.accent}" alt="" aria-hidden="true" loading="eager" decoding="async">
+      `;
+      heroVisualWrap.appendChild(sc);
+      return sc;
+    });
   }
 
   function applyTheme(drink) {
@@ -349,11 +351,21 @@
     const target = ((newIdx % DRINKS.length) + DRINKS.length) % DRINKS.length;
     if (target === activeIndex || isTransitioning) return;
     isTransitioning = true;
+    clearTimeout(transitionTimerA);
+    clearTimeout(transitionTimerB);
 
     const nextDrink = DRINKS[target];
-    const outScene = scenes[activeSceneSlot];
-    const inSlot = 1 - activeSceneSlot;
-    const inScene = scenes[inSlot];
+    const outScene = scenes[activeIndex];
+    const inScene = scenes[target];
+
+    // Ensure every non-participating scene is cleanly hidden
+    scenes.forEach((sc, i) => {
+      if (i !== activeIndex && i !== target) {
+        sc.classList.remove('is-active', 'glide-out-left', 'glide-out-right', 'prep-left', 'prep-right');
+        sc.classList.add('is-hidden');
+        sc.setAttribute('aria-hidden', 'true');
+      }
+    });
 
     // Sound + live carbonation fizz burst!
     playFizzSound(Boolean(nextDrink.isCan));
@@ -365,8 +377,7 @@
     void liquidWaveFill.offsetWidth;
     liquidWaveFill.classList.add('is-pouring');
 
-    // 2. Populate incoming scene offscreen, then glide BOTH simultaneously!
-    fillScene(inScene, nextDrink);
+    // 2. Position dedicated incoming scene offscreen (its <img> srcs NEVER mutate!), then glide BOTH!
     inScene.classList.remove('is-hidden', 'is-active', 'glide-out-left', 'glide-out-right', 'prep-left', 'prep-right');
     inScene.classList.add(direction >= 0 ? 'prep-right' : 'prep-left');
     inScene.setAttribute('aria-hidden', 'false');
@@ -377,7 +388,6 @@
     heroWatermark.classList.add('is-switching');
 
     requestAnimationFrame(() => {
-      // Simultaneous cross-carousel glide (2 bottles in frame!)
       outScene.classList.remove('is-active');
       outScene.classList.add(direction >= 0 ? 'glide-out-left' : 'glide-out-right');
       outScene.setAttribute('aria-hidden', 'true');
@@ -385,10 +395,8 @@
       inScene.classList.remove('prep-right', 'prep-left');
       inScene.classList.add('is-active');
 
-      // Update theme & copy right as liquid wave crosses mid-screen
-      setTimeout(() => {
+      transitionTimerA = setTimeout(() => {
         activeIndex = target;
-        activeSceneSlot = inSlot;
         applyTheme(nextDrink);
         populateTextAndPanel(nextDrink, activeIndex);
         heroInfo.classList.remove('is-switching');
@@ -396,7 +404,7 @@
         heroWatermark.classList.remove('is-switching');
       }, 170);
 
-      setTimeout(() => {
+      transitionTimerB = setTimeout(() => {
         outScene.classList.remove('glide-out-left', 'glide-out-right');
         outScene.classList.add('is-hidden');
         isTransitioning = false;
@@ -697,9 +705,9 @@
     }
   }
 
+  buildScenes();
   buildDock();
   applyTheme(DRINKS[activeIndex]);
-  fillScene(scenes[0], DRINKS[activeIndex]);
   populateTextAndPanel(DRINKS[activeIndex], activeIndex);
   renderCatalog('all');
   renderIngredients();

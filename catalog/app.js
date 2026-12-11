@@ -510,31 +510,57 @@
     toastTimer = setTimeout(() => elToast.classList.remove('is-show'), 2800);
   }
 
+  // Silky rAF-lerped mouse parallax (zero CSS transform-transition stutter)
+  let targetNx = 0;
+  let targetNy = 0;
+  let curNx = 0;
+  let curNy = 0;
+  let parallaxRaf = 0;
+
+  function applyParallax(nx, ny) {
+    scenes.forEach((sc) => {
+      sc.style.setProperty('--px-bottle', `${(nx * -12).toFixed(2)}px`);
+      sc.style.setProperty('--py-bottle', `${(ny * -8).toFixed(2)}px`);
+      sc.style.setProperty('--px-splash', `${(nx * 22).toFixed(2)}px`);
+      sc.style.setProperty('--py-splash', `${(ny * 16).toFixed(2)}px`);
+      sc.style.setProperty('--px-fruit', `${(nx * -26).toFixed(2)}px`);
+      sc.style.setProperty('--py-fruit', `${(ny * -20).toFixed(2)}px`);
+      sc.style.setProperty('--px-ice', `${(nx * 30).toFixed(2)}px`);
+      sc.style.setProperty('--py-ice', `${(ny * -22).toFixed(2)}px`);
+      sc.style.setProperty('--px-bokeh', `${(nx * -42).toFixed(2)}px`);
+      sc.style.setProperty('--py-bokeh', `${(ny * -30).toFixed(2)}px`);
+    });
+  }
+
+  function stepParallax() {
+    curNx += (targetNx - curNx) * 0.085;
+    curNy += (targetNy - curNy) * 0.085;
+    applyParallax(curNx, curNy);
+    if (Math.abs(targetNx - curNx) > 0.0008 || Math.abs(targetNy - curNy) > 0.0008) {
+      parallaxRaf = requestAnimationFrame(stepParallax);
+    } else {
+      curNx = targetNx;
+      curNy = targetNy;
+      applyParallax(curNx, curNy);
+      parallaxRaf = 0;
+    }
+  }
+
+  function kickParallax() {
+    if (!parallaxRaf) parallaxRaf = requestAnimationFrame(stepParallax);
+  }
+
   heroStage.addEventListener('mousemove', (e) => {
     const rect = heroStage.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    scenes.forEach((sc) => {
-      sc.style.setProperty('--px-bottle', `${(nx * -12).toFixed(1)}px`);
-      sc.style.setProperty('--py-bottle', `${(ny * -8).toFixed(1)}px`);
-      sc.style.setProperty('--px-splash', `${(nx * 24).toFixed(1)}px`);
-      sc.style.setProperty('--py-splash', `${(ny * 18).toFixed(1)}px`);
-      sc.style.setProperty('--px-fruit', `${(nx * -28).toFixed(1)}px`);
-      sc.style.setProperty('--py-fruit', `${(ny * -22).toFixed(1)}px`);
-      sc.style.setProperty('--px-ice', `${(nx * 32).toFixed(1)}px`);
-      sc.style.setProperty('--py-ice', `${(ny * -24).toFixed(1)}px`);
-      sc.style.setProperty('--px-bokeh', `${(nx * -46).toFixed(1)}px`);
-      sc.style.setProperty('--py-bokeh', `${(ny * -34).toFixed(1)}px`);
-    });
+    targetNx = (e.clientX - rect.left) / rect.width - 0.5;
+    targetNy = (e.clientY - rect.top) / rect.height - 0.5;
+    kickParallax();
   });
 
   heroStage.addEventListener('mouseleave', () => {
-    scenes.forEach((sc) => {
-      ['bottle', 'splash', 'fruit', 'ice', 'bokeh'].forEach((k) => {
-        sc.style.setProperty(`--px-${k}`, '0px');
-        sc.style.setProperty(`--py-${k}`, '0px');
-      });
-    });
+    targetNx = 0;
+    targetNy = 0;
+    kickParallax();
   });
 
   // Custom circular cursor over center bottle stage

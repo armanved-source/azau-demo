@@ -387,7 +387,7 @@ img {
   filter: drop-shadow(0 0 26px rgba(176, 234, 255, 0.56)) drop-shadow(0 28px 36px rgba(0, 0, 0, 0.40));
 }
 .hero-stage.is-chilled .layer-ice {
-  transform: translate(var(--px-ice, 0px), var(--py-ice, 0px)) rotate(6deg) scale(1.18);
+  scale: 1.18;
   filter: brightness(1.14) drop-shadow(0 0 18px rgba(195, 240, 255, 0.62));
 }
 
@@ -660,7 +660,6 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  transform-style: preserve-3d;
   pointer-events: none;
   will-change: transform, opacity;
   transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
@@ -711,7 +710,7 @@ img {
   transform: translateX(68%) rotate(10deg) scale(0.88);
 }
 
-/* Sub-layers with staggered parallax & velocity */
+/* Sub-layers with GPU-composited sub-pixel float & rAF-smoothed parallax */
 .layer-splash {
   position: absolute;
   width: clamp(325px, 43vw, 500px);
@@ -720,8 +719,7 @@ img {
   z-index: 2;
   opacity: 0.94;
   filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.24));
-  transform: translate(var(--px-splash, 0px), var(--py-splash, 0px)) rotate(-8deg) scale(1.04);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(var(--px-splash, 0px), var(--py-splash, 0px), 0) rotate(-8deg) scale(1.04);
 }
 
 .layer-splash.is-energy {
@@ -737,12 +735,13 @@ img {
   z-index: 3;
   opacity: 0.92;
   filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.22));
-  transform: translate(var(--px-ice, 0px), var(--py-ice, 0px)) rotate(12deg);
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: floatSlow 5.6s ease-in-out infinite;
+  transform: translate3d(var(--px-ice, 0px), var(--py-ice, 0px), 0) rotate(12deg);
+  scale: 1;
+  transition: scale 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+  animation: floatSlow 6.4s ease-in-out infinite;
 }
 
-/* NEW: Distinct scattered macro fruit accent upper-left (zero duplicate!) */
+/* Distinct scattered macro fruit accent upper-left */
 .layer-accent-top {
   position: absolute;
   width: clamp(118px, 14vw, 178px);
@@ -750,9 +749,8 @@ img {
   left: 3%;
   z-index: 4;
   filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.26));
-  transform: translate(calc(var(--px-fruit, 0px) * -0.85), calc(var(--py-fruit, 0px) * -0.85)) rotate(-10deg);
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: floatAlt 6.2s ease-in-out infinite;
+  transform: translate3d(calc(var(--px-fruit, 0px) * -0.85), calc(var(--py-fruit, 0px) * -0.85), 0) rotate(-10deg);
+  animation: floatAlt 7.0s ease-in-out infinite;
 }
 
 /* Main authentic bottle / can cutout */
@@ -763,8 +761,8 @@ img {
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 28px 36px rgba(0, 0, 0, 0.38));
-  transform: translate(var(--px-bottle, 0px), var(--py-bottle, 0px));
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(var(--px-bottle, 0px), var(--py-bottle, 0px), 0);
+  transition: filter 0.55s ease;
 }
 
 .layer-bottle.is-can {
@@ -779,12 +777,11 @@ img {
   right: 3%;
   z-index: 6;
   filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.34));
-  transform: translate(var(--px-fruit, 0px), var(--py-fruit, 0px)) rotate(5deg);
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: floatGentle 4.8s ease-in-out infinite;
+  transform: translate3d(var(--px-fruit, 0px), var(--py-fruit, 0px), 0) rotate(5deg);
+  animation: floatGentle 5.8s ease-in-out infinite;
 }
 
-/* NEW: Foreground cinema depth-of-field bokeh accent lower-left */
+/* Foreground cinema depth-of-field bokeh accent lower-left */
 .layer-accent-bokeh {
   position: absolute;
   width: clamp(92px, 10vw, 134px);
@@ -793,9 +790,8 @@ img {
   z-index: 7;
   opacity: 0.90;
   filter: blur(2.2px) drop-shadow(0 18px 26px rgba(0, 0, 0, 0.32));
-  transform: translate(calc(var(--px-bokeh, 0px)), calc(var(--py-bokeh, 0px))) rotate(24deg) scaleX(-1);
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: floatSlow 5.2s ease-in-out infinite reverse;
+  transform: translate3d(var(--px-bokeh, 0px), var(--py-bokeh, 0px), 0) rotate(24deg) scaleX(-1);
+  animation: floatSlow 6.2s ease-in-out infinite reverse;
 }
 
 .bottle-shadow {
@@ -811,16 +807,16 @@ img {
 }
 
 @keyframes floatGentle {
-  0%, 100% { margin-bottom: 0px; }
-  50%      { margin-bottom: 10px; }
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -9px; }
 }
 @keyframes floatAlt {
-  0%, 100% { margin-top: 0px; }
-  50%      { margin-top: -11px; }
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -10px; }
 }
 @keyframes floatSlow {
-  0%, 100% { margin-top: 0px; }
-  50%      { margin-top: 9px; }
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 8px; }
 }
 
 /* ==========================================================================
